@@ -3,7 +3,6 @@
 // 供 Esp32FlashDownloadTool.rc 使用
 //
 #define IDM_ABOUTBOX                    0x0010
-#define IDD_ABOUTBOX                    100
 #define IDS_ABOUTBOX                    101
 #define IDD_ESP32FLASHDOWNLOADTOOL_DIALOG 102
 #define IDD_PROPPAGE_PYTHON             107
