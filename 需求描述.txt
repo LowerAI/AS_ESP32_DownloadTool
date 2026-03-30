@@ -1,0 +1,14 @@
+需求文档
+
+
+1.需求描述：
+Ascript官方发布的固件烧录脚本过于简单，没有考虑到烧录终端可能存在不同的python环境，本项目试图通过一个GUI程序把这些烧录脚本的功能统一到一个界面中，从而简化执行过程。
+
+2.项目路径：
+代码目录在本任务根目录下的AS_ESP32_DownloadTool中
+代码目录在D:\WorkNow\AS_ESP32_DownloadTool
+
+3.UI初始化数据
+芯片类型下拉列表：数据范围[esp32-c3,esp32-pico32,esp32-s2,esp32-s3]
+通信方式下拉列表：数据范围[ble,usb]
+Python解释器类型：数据范围[Python,Conda,Poetry,uv,Hatch]
