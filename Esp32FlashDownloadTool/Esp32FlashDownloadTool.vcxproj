@@ -183,8 +183,6 @@
     </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="CPageConda.h" />
-    <ClInclude Include="CPagePython.h" />
     <ClInclude Include="Esp32FlashDownloadTool.h" />
     <ClInclude Include="Esp32FlashDownloadToolDlg.h" />
     <ClInclude Include="framework.h" />
@@ -193,8 +191,6 @@
     <ClInclude Include="targetver.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="CPageConda.cpp" />
-    <ClCompile Include="CPagePython.cpp" />
     <ClCompile Include="Esp32FlashDownloadTool.cpp" />
     <ClCompile Include="Esp32FlashDownloadToolDlg.cpp" />
     <ClCompile Include="pch.cpp">

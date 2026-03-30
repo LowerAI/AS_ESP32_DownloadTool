@@ -33,12 +33,6 @@
     <ClInclude Include="pch.h">
       <Filter>头文件</Filter>
     </ClInclude>
-    <ClInclude Include="CPageConda.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="CPagePython.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Esp32FlashDownloadTool.cpp">
@@ -48,12 +42,6 @@
       <Filter>源文件</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="CPageConda.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="CPagePython.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
   </ItemGroup>

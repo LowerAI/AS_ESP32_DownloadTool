@@ -56,27 +56,15 @@ protected:
 	DECLARE_MESSAGE_MAP()
 private:
 	CToolTipCtrl m_ToolTip;  // 工具提示控件
+	CButton m_ButtonSelectFirmware;
 	CComboBox m_ComboChipClass;
 	CComboBox m_ComboCommPort;
-	CComboBox m_ComboInterpreterType;
-	CButton m_ButtonSelectFirmware;
 	CButton m_ButtonReloadPort;
+	CRichEditCtrl m_RichEditMemo;
 	CRichEditCtrl m_RichEditLog;
-
-	//CWnd* pContainer; // 指向加载PropertyPage的容器
-	// 指向当前活动页面的指针
-	//CDialogEx* m_pCurrentPage;
-
-	//// 具体的页面对象实例 (或者用指针动态 new)
-	//CPagePython m_pagePython;
-	//CPageConda m_pageConda;
-
-	//// 记录显示区域的矩形
-	//CRect m_rectDisplayArea;
 
 	CString m_strFirmwareFolder;
 
-	void AdjustLayout();
 	void AppendFormattedLog(const CString& strText, int nSizePoints, COLORREF crColor);
 	void AppendLog(LogType type, const CString& strText);
 	//void AppendLogText(const CString& strText, COLORREF crColor = RGB(0, 0, 0));
@@ -86,12 +74,10 @@ private:
 	void FillComPortList(CComboBox* pCombo);
 	void IsEnableKeyControls(BOOL isEnable = TRUE);
 	//BOOL RunEsptoolCommand(const CString& strCommand, CString& strOutput);
-	void SwitchPage(int nIndex);
 
 public:
 	afx_msg void OnBnClickedButtonSelectFirmware();
-	afx_msg void OnCbnSelchangeComboInterpretertype();
 	afx_msg void OnBnClickedButtonBurning();
 	afx_msg void OnBnClickedButtonReloadport();
-
+	
 };

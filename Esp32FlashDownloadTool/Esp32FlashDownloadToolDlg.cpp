@@ -34,8 +34,8 @@ void CEsp32FlashDownloadToolDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_COMBO_CHIPCLASS, m_ComboChipClass);
 	DDX_Control(pDX, IDC_COMBO_COMMPORT, m_ComboCommPort);
 	DDX_Control(pDX, IDC_BUTTON_RELOADPORT, m_ButtonReloadPort);
-	DDX_Control(pDX, IDC_COMBO_INTERPRETERTYPE, m_ComboInterpreterType);
 	DDX_Control(pDX, IDC_RICHEDIT_ECHO, m_RichEditLog);
+	DDX_Control(pDX, IDC_RICHEDIT_MEMO, m_RichEditMemo);
 }
 
 BEGIN_MESSAGE_MAP(CEsp32FlashDownloadToolDlg, CDialogEx)
@@ -46,7 +46,6 @@ BEGIN_MESSAGE_MAP(CEsp32FlashDownloadToolDlg, CDialogEx)
 	ON_MESSAGE(WM_ENABLE_BURN_BUTTON, &CEsp32FlashDownloadToolDlg::OnEnableBurnButton)
 	ON_BN_CLICKED(IDC_BUTTON_SELECTFIRMWARE, &CEsp32FlashDownloadToolDlg::OnBnClickedButtonSelectFirmware)
 	ON_BN_CLICKED(IDC_BUTTON_RELOADPORT, &CEsp32FlashDownloadToolDlg::OnBnClickedButtonReloadport)
-	ON_CBN_SELCHANGE(IDC_COMBO_INTERPRETERTYPE, &CEsp32FlashDownloadToolDlg::OnCbnSelchangeComboInterpretertype)
 	ON_BN_CLICKED(IDC_BUTTON_BURNING, &CEsp32FlashDownloadToolDlg::OnBnClickedButtonBurning)
 END_MESSAGE_MAP()
 
@@ -56,26 +55,6 @@ END_MESSAGE_MAP()
 BOOL CEsp32FlashDownloadToolDlg::OnInitDialog()
 {
 	CDialogEx::OnInitDialog();
-
-	// 将“关于...”菜单项添加到系统菜单中。
-
-	//// IDM_ABOUTBOX 必须在系统命令范围内。
-	//ASSERT((IDM_ABOUTBOX & 0xFFF0) == IDM_ABOUTBOX);
-	//ASSERT(IDM_ABOUTBOX < 0xF000);
-
-	//CMenu* pSysMenu = GetSystemMenu(FALSE);
-	//if (pSysMenu != nullptr)
-	//{
-	//	BOOL bNameValid;
-	//	CString strAboutMenu;
-	//	bNameValid = strAboutMenu.LoadString(IDS_ABOUTBOX);
-	//	ASSERT(bNameValid);
-	//	if (!strAboutMenu.IsEmpty())
-	//	{
-	//		pSysMenu->AppendMenu(MF_SEPARATOR);
-	//		pSysMenu->AppendMenu(MF_STRING, IDM_ABOUTBOX, strAboutMenu);
-	//	}
-	//}
 
 	// 设置此对话框的图标。  当应用程序主窗口不是对话框时，框架将自动
 	//  执行此操作
@@ -93,29 +72,6 @@ BOOL CEsp32FlashDownloadToolDlg::OnInitDialog()
 	//m_ComboCommPort.AddString(_T("usb"));
 	//m_ComboCommPort.SelectString(-1, _T("ble"));
 	FillComPortList(&m_ComboCommPort);
-
-	//m_ComboInterpreterType.AddString(_T("Python"));
-	//m_ComboInterpreterType.AddString(_T("Conda"));
-	//m_ComboInterpreterType.AddString(_T("Poetry"));
-	//m_ComboInterpreterType.AddString(_T("uv"));
-	//m_ComboInterpreterType.AddString(_T("Hatch"));
-
-	//// 获取 Container 的位置
-	//pContainer = GetDlgItem(IDC_STATIC_CONTAINER); // 假设 IDC_GROUP_BOX_CONTAINER 是你的 GroupBox
-	//pContainer->GetWindowRect(&m_rectDisplayArea);
-	//ScreenToClient(&m_rectDisplayArea);
-	//pContainer->ShowWindow(SW_HIDE); // <--- 关键：把占位符藏起来！
-
-	//// 稍微向内缩进一点，避免贴边 (可选)
-	////m_rectDisplayArea.InflateRect(-5, 0, 0, 0);
-
-	//int nIndex = m_ComboInterpreterType.SelectString(-1, _T("Conda"));
-	//if (nIndex != CB_ERR)
-	//{
-	//	// 初始化显示第一个页面
-	//	SwitchPage(nIndex);
-	//}
-	AdjustLayout();
 
 	// 移除 ES_AUTOHSCROLL 样式 (这是导致不换行的罪魁祸首)
 	m_RichEditLog.SetWordWrapMode(WBF_WORDWRAP | WBF_WORDBREAK);
@@ -172,15 +128,15 @@ BOOL CEsp32FlashDownloadToolDlg::OnInitDialog()
 
 void CEsp32FlashDownloadToolDlg::OnSysCommand(UINT nID, LPARAM lParam)
 {
-	if ((nID & 0xFFF0) == IDM_ABOUTBOX)
-	{
-		//CAboutDlg dlgAbout;
-		//dlgAbout.DoModal();
-	}
-	else
-	{
-		CDialogEx::OnSysCommand(nID, lParam);
-	}
+	//if ((nID & 0xFFF0) == IDM_ABOUTBOX)
+	//{
+	//	CAboutDlg dlgAbout;
+	//	dlgAbout.DoModal();
+	//}
+	//else
+	//{
+	//	CDialogEx::OnSysCommand(nID, lParam);
+	//}
 }
 
 // 如果向对话框添加最小化按钮，则需要下面的代码
@@ -432,91 +388,9 @@ void CEsp32FlashDownloadToolDlg::OnBnClickedButtonSelectFirmware()
 		UpdateData(FALSE);
 	}
 }
-
-// Python解释器选中项变更事件响应
-void CEsp32FlashDownloadToolDlg::OnCbnSelchangeComboInterpretertype()
-{
-	// TODO: 在此添加控件通知处理程序代码
-	int nSel = m_ComboInterpreterType.GetCurSel();
-	SwitchPage(nSel);
-}
 #pragma endregion 事件响应 end
 
 #pragma region    私有方法 start
-// 隐藏Python解释器界面，并调整对话框高度
-void CEsp32FlashDownloadToolDlg::AdjustLayout()
-{
-	// 1. 隐藏 Python 解释器 Group Box
-	CWnd* pGroupBox = GetDlgItem(IDC_STATIC_PYTHONINTERPRETER); // 替换为实际的 Group Box ID
-	if (pGroupBox == NULL)
-	{
-		return;
-	}
-
-	pGroupBox->ShowWindow(SW_HIDE);
-	CWnd* pStaticInterpreterType = GetDlgItem(IDC_STATIC_INTERPRETERTYPE); // 替换为回显框 ID
-	CWnd* pComboInterpreterType = GetDlgItem(IDC_COMBO_INTERPRETERTYPE); // 替换为烧录按钮 ID
-	CWnd* pStaticConatiner = GetDlgItem(IDC_STATIC_CONTAINER);
-	pStaticInterpreterType->ShowWindow(SW_HIDE);
-	pComboInterpreterType->ShowWindow(SW_HIDE);
-	pStaticConatiner->ShowWindow(SW_HIDE);
-
-	// 2. 获取下方控件（回显框和按钮）
-	CWnd* pGroupECHO = GetDlgItem(IDC_STATIC_ECHO); // 替换为回显组合框 ID
-	CWnd* pRicheditECHO = GetDlgItem(IDC_RICHEDIT_ECHO); // 替换为回显框 ID
-	CWnd* pButtonBurning = GetDlgItem(IDC_BUTTON_BURNING); // 替换为烧录按钮 ID
-	CWnd* pButtonCancel = GetDlgItem(IDC_BUTTON_CANCEL); // 替换为取消按钮 ID（如有）
-
-	// --- 2.1 处理 Group Box 的高度 ---
-	CRect rectGroupBox;
-	pGroupBox->GetWindowRect(&rectGroupBox);
-	ScreenToClient(&rectGroupBox);
-
-	// --- 2.2 处理回显框 (Edit) ---
-	CRect rectGroup;
-	pGroupECHO->GetWindowRect(&rectGroup);
-	ScreenToClient(&rectGroup);
-	int nGap = rectGroupBox.Height(); // 这里直接使用前面获取的高度
-	rectGroup.OffsetRect(0, -nGap);
-	pGroupECHO->MoveWindow(&rectGroup);
-
-	// --- 2.3 处理烧录按钮 ---
-	CRect rectEdit;
-	pRicheditECHO->GetWindowRect(&rectEdit);
-	ScreenToClient(&rectEdit);
-	rectEdit.OffsetRect(0, -nGap);
-	pRicheditECHO->MoveWindow(&rectEdit);
-
-	if (pButtonBurning) // 建议加个空指针判断
-	{
-		CRect rectBtnBurn;
-		pButtonBurning->GetWindowRect(&rectBtnBurn);
-		ScreenToClient(&rectBtnBurn);
-		rectBtnBurn.OffsetRect(0, -nGap);
-		pButtonBurning->MoveWindow(&rectBtnBurn);
-	}
-
-	// --- 2.4 处理取消按钮 (同理) ---
-	if (pButtonCancel) // 建议加个空指针判断
-	{
-		CRect rectBtnCancel;
-		pButtonCancel->GetWindowRect(&rectBtnCancel);
-		ScreenToClient(&rectBtnCancel);
-		rectBtnCancel.OffsetRect(0, -nGap);
-		pButtonCancel->MoveWindow(&rectBtnCancel);
-	}
-
-	CRect rectDlg;
-	GetWindowRect(&rectDlg); // 获取当前对话框的屏幕坐标
-
-	// 计算新的高度：原高度 - Group Box的高度
-	int newHeight = rectDlg.Height() - nGap;
-
-	// 移动并调整窗口大小
-	// 参数：x, y, width, height, bRepaint
-	MoveWindow(rectDlg.left, rectDlg.top, rectDlg.Width(), newHeight, TRUE);
-}
-
 // 追加输出格式化后的日志
 void CEsp32FlashDownloadToolDlg::AppendFormattedLog(const CString& strText, int nSizePoints, COLORREF crColor)
 {
@@ -930,66 +804,5 @@ BOOL RunEsptoolCommand(CWnd* pDlg, const CString& strCommand, CString& strOutput
 	// 10. 根据退出代码返回 BOOL 值
 	// 如果 dwExitCode 为 0，说明 esptool 执行成功，函数返回 TRUE；否则返回 FALSE
 	return (dwExitCode == 0);
-}
-
-void CEsp32FlashDownloadToolDlg::SwitchPage(int nIndex)
-{
-	// 1. 确定目标页面指针
-	//CDialogEx* pNewPage = NULL;
-	//UINT nIDD = -1;
-	//switch (nIndex)
-	//{
-	//case 0:
-	//	pNewPage = &m_pagePython;
-	//	nIDD = IDD_PROPPAGE_PYTHON;
-	//	break;
-	//case 1:
-	//	pNewPage = &m_pageConda;
-	//	nIDD = IDD_PROPPAGE_CONDA;
-	//	break;
-	//}
-
-	//if (pNewPage == NULL) return;
-
-	//// 2. 懒加载：如果页面还没创建，则创建它
-	//if (pNewPage->GetSafeHwnd() == NULL)
-	//{
-	//	// Create 时父窗口传入 this (主对话框)，这样最稳定
-	//	// 注意：确保 IDD 资源 ID 正确
-	//	pNewPage->Create(nIDD, this);
-
-	//	// 创建后，如果需要根据容器调整初始大小，可以在这里做一次
-	//	// pNewPage->MoveWindow(&m_rectDisplayArea); 
-	//}
-
-	//// 3. 【关键修复】如果新页面就是当前页面，直接返回，避免重复操作导致闪烁
-	//if (m_pCurrentPage == pNewPage)
-	//{
-	//	// 防止它被意外隐藏，强制显示一下（可选，视需求而定）
-	//	// pNewPage->ShowWindow(SW_SHOW); 
-	//	return;
-	//}
-
-	//// 4. 【关键修复】必须先隐藏旧页面！
-	//// 你之前的代码注释掉了这一步，这是导致显示问题的核心原因
-	//if (m_pCurrentPage != NULL && m_pCurrentPage->GetSafeHwnd() != NULL)
-	//{
-	//	m_pCurrentPage->ShowWindow(SW_HIDE);
-	//}
-
-	//// 5. 确保新页面的父窗口正确 (可选，通常 Create(this) 后不需要)
-	//// 只有当你动态改变了父窗口才需要这个。
-	//// 注意：不要在这里频繁调用 SetParent，可能会导致窗口句柄重建
-	//if (pNewPage->GetParent() != this)
-	//{
-	//	pNewPage->SetParent(this);
-	//}
-
-	//// 6. 移动位置并显示
-	//// 使用 SWP_NOZORDER 或者 &wndTop 都可以，关键是要有 SWP_SHOWWINDOW
-	//pNewPage->SetWindowPos(&wndTop, m_rectDisplayArea.left - 2, m_rectDisplayArea.top, m_rectDisplayArea.Width(), m_rectDisplayArea.Height(), SWP_SHOWWINDOW);
-
-	//// 7. 更新当前指针
-	//m_pCurrentPage = pNewPage;
 }
 #pragma endregion 私有方法 end
