@@ -2,26 +2,19 @@
 
 # AS_ESP32_DownloadTool
 
-ESP32FlashDownloadTool 是一个用于烧录ESP32系列芯片固件的 Windows 桌面应用程序。该工具针对的是AScript发布的固件中的烧录脚本，提供了图形化界面，方便用户选择固件文件夹、芯片类型和 COM 端口，并通过 esptool 实现固件烧录功能。因此<font color="red">非AScript固件的其它ESP32芯片请勿使用本工具以免造成损失！！！</font>
+ESP32FlashDownloadTool 是一款用于烧录 ESP32 系列芯片固件的 Windows 桌面应用程序。该工具针对 AScript 发布的固件烧录脚本设计，提供图形化界面，方便用户选择固件文件夹、芯片类型和 COM 端口，并通过 esptool 实现固件烧录功能。
 
-
-## 特别说明
-
-1、起因是官方烧录脚本仅支持标准Python环境安装esptool库后才能烧录成功，而我本机的系统环境用的不是标准Python环境，所以每次都需要手动修改官方脚本才能烧录，然后下次下载新固件在磁盘中替换旧固件时又会忘记保留上次修改好的脚本，经常一起删掉了弄得又要重新改脚本。所以编写了这个GUI来彻底摆脱Python环境，直接使用esptool.exe执行命令来实现相同功能。
-
-2、esptool.exe是从github的[esptool发布页](https://github.com/espressif/esptool/releases)，已集成到本项目Relaese的exe中，因此删除同目录中的esptool.exe也不要惊慌，重启主程序即会自动释放内置的esptool.exe到同目录。
-
-3、由于我的板子是esp32-s3，所以仅测试了该型号，其他3个型号的板子请有需要的朋友测试后帮忙反馈，在力所能及的情况下全力优化改进。
+**注意：非 AScript 固件的其他 ESP32 芯片请勿使用本工具，以免造成损失！**
 
 ## 功能特性
 
 - **图形化界面**：简洁直观的 MFC 对话框界面
 - **串口管理**：自动检测并列出可用的 COM 端口
 - **固件选择**：支持浏览选择固件文件夹
-- **芯片选择**：支持多种 ESP32 芯片类型
+- **芯片选择**：支持多种 ESP32 芯片类型（ESP32、ESP32-S2、ESP32-S3、ESP32-C3 等）
 - **实时日志**：显示烧录过程中的详细日志信息，支持不同颜色的日志类型（信息、成功、错误、警告）
 - **多线程烧录**：使用独立线程执行烧录操作，避免界面卡顿
-- **内置资源**：将 esptool.exe 嵌入到应用程序资源中
+- **内置资源**：将 esptool.exe 嵌入到应用程序资源中，启动时自动释放
 
 ## 系统要求
 
@@ -31,7 +24,14 @@ ESP32FlashDownloadTool 是一个用于烧录ESP32系列芯片固件的 Windows �
 
 ## 安装说明
 
-1. 下载预编译的应用程序或使用 Visual Studio 打开解决方案文件 `AS_ESP32_DownloadTool.sln`
+### 预编译版本
+
+1. 下载预编译的应用程序
+2. 运行 `Esp32FlashDownloadTool.exe`
+
+### 从源码编译
+
+1. 使用 Visual Studio 打开解决方案文件 `AS_ESP32_DownloadTool.sln`
 2. 编译项目生成可执行文件
 3. 运行编译生成的 `Esp32FlashDownloadTool.exe`
 
@@ -48,15 +48,15 @@ ESP32FlashDownloadTool 是一个用于烧录ESP32系列芯片固件的 Windows �
 ```
 AS_ESP32_DownloadTool/
 ├── Esp32FlashDownloadTool/
-│   ├── Esp32FlashDownloadTool.cpp     # 应用程序入口
-│   ├── Esp32FlashDownloadTool.h       # 应用程序头文件
-│   ├── Esp32FlashDownloadToolDlg.cpp  # 主对话框实现
-│   ├── Esp32FlashDownloadToolDlg.h    # 主对话框头文件
-│   ├── Esp32FlashDownloadTool.rc      # 资源文件
-│   ├── resource.h                     # 资源 ID 定义
-│   └── res/                           # 资源文件夹
-├── AS_ESP32_DownloadTool.sln          # Visual Studio 解决方案
-└── LICENSE.txt                        # 许可证文件
+│   ├── Esp32FlashDownloadTool.cpp      # 应用程序入口
+│   ├── Esp32FlashDownloadTool.h      # 应用程序头文件
+│   ├── Esp32FlashDownloadToolDlg.cpp # 主对话框实现
+│   ├── Esp32FlashDownloadToolDlg.h   # 主对话框头文件
+│   ├── Esp32FlashDownloadTool.rc    # 资源文件
+│   ├── resource.h                    # 资源 ID 定义
+│   └── res/                          # 资源文件夹
+├── AS_ESP32_DownloadTool.sln         # Visual Studio 解决方案
+└── LICENSE.txt                      # 许可证文件
 ```
 
 ## 技术栈
