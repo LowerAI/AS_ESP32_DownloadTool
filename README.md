@@ -2,14 +2,14 @@
 
 # AS_ESP32_DownloadTool
 
-ESP32FlashDownloadTool 是一个用于烧录ESP32系列芯片固件的 Windows 桌面应用程序。该工具针对的是AScript发布的固件中的烧录脚本，提供了图形化界面，方便用户选择固件文件夹、芯片类型和 COM 端口，并通过 esptool 实现固件烧录功能。因此<span style="color: red;">非AScript固件的其它ESP32芯片请勿使用本工具以免造成损失！！！</span>
+ESP32FlashDownloadTool 是一个用于烧录ESP32系列芯片固件的 Windows 桌面应用程序。该工具针对的是AScript发布的固件中的烧录脚本，提供了图形化界面，方便用户选择固件文件夹、芯片类型和 COM 端口，并通过 esptool 实现固件烧录功能。因此<font color="red">非AScript固件的其它ESP32芯片请勿使用本工具以免造成损失！！！</font>
 
 
 ## 特别说明
 
 1、起因是官方烧录脚本仅支持标准Python环境安装esptool库后才能烧录成功，而我本机的系统环境用的不是标准Python环境，所以每次都需要手动修改官方脚本才能烧录，然后下次下载新固件在磁盘中替换旧固件时又会忘记保留上次修改好的脚本，经常一起删掉了弄得又要重新改脚本。所以编写了这个GUI来彻底摆脱Python环境，直接使用esptool.exe执行命令来实现相同功能。
 
-2、esptool.exe是从github的esptool发布页https://github.com/espressif/esptool/releases，已集成到本项目Relaese的exe中，因此删除同目录中的esptool.exe也不要惊慌，重启主程序即会自动释放内置的esptool.exe到同目录。
+2、esptool.exe是从github的[esptool发布页](https://github.com/espressif/esptool/releases)，已集成到本项目Relaese的exe中，因此删除同目录中的esptool.exe也不要惊慌，重启主程序即会自动释放内置的esptool.exe到同目录。
 
 3、由于我的板子是esp32-s3，所以仅测试了该型号，其他3个型号的板子请有需要的朋友测试后帮忙反馈，在力所能及的情况下全力优化改进。
 
