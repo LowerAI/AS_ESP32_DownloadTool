@@ -34,7 +34,6 @@ void CEsp32FlashDownloadToolDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_COMBO_COMMPORT, m_ComboCommPort);
 	DDX_Control(pDX, IDC_BUTTON_RELOADPORT, m_ButtonReloadPort);
 	DDX_Control(pDX, IDC_RICHEDIT_ECHO, m_RichEditLog);
-	DDX_Control(pDX, IDC_RICHEDIT_MEMO, m_RichEditMemo);
 }
 
 BEGIN_MESSAGE_MAP(CEsp32FlashDownloadToolDlg, CDialogEx)
@@ -158,9 +157,14 @@ void CEsp32FlashDownloadToolDlg::OnPaint()
 
 		// 绘制图标
 		dc.DrawIcon(x, y, m_hIcon);
+
+		
 	}
 	else
 	{
+		CPaintDC dc(this); // 用于绘制的设备上下文
+		// 使用示例：支持长文本自动换行
+		DrawAutoWrapText(&dc, IDC_STATIC_MEMO, _T("1.下载的固件解压后请勿修改bootloader.bin、partitions.bin、firmware.bin的名称或移动他们的位置，以免选择固件目录时验证失败;\n\n2.本程序无法自动驱使esp32芯片进入boot模式，因此请按官方要求手动进入boot模式;\n\n3.esp32-s3的蓝牙与USB两种模式烧录命令相同，因此未做区分;"));
 		CDialogEx::OnPaint();
 	}
 }
@@ -170,6 +174,7 @@ HCURSOR CEsp32FlashDownloadToolDlg::OnQueryDragIcon()
 {
 	return static_cast<HCURSOR>(m_hIcon);
 }
+
 
 BOOL CEsp32FlashDownloadToolDlg::PreTranslateMessage(MSG* pMsg)
 {
@@ -536,6 +541,33 @@ UINT BurnThreadProc(LPVOID pParam)
 
 	return 0;
 }
+
+void CEsp32FlashDownloadToolDlg::DrawAutoWrapText(CDC* pDC, UINT nGroupBoxID,
+	const CString& strText)
+{
+	CWnd* pGroupBox = GetDlgItem(nGroupBoxID);
+	if (!pGroupBox) return;
+
+	CRect rectGroup;
+	pGroupBox->GetWindowRect(&rectGroup);
+	ScreenToClient(&rectGroup);
+
+	pDC->SetTextColor(RGB(255, 0, 0));
+	pDC->SetBkMode(TRANSPARENT);
+
+	CFont font;
+	font.CreatePointFont(90, _T("Microsoft YaHei"));
+	CFont* pOldFont = pDC->SelectObject(&font);
+
+	CRect rectText = rectGroup;
+	rectText.DeflateRect(10, 20, 10, 10);
+
+	// 自动换行绘制
+	pDC->DrawText(strText, rectText, DT_TOP | DT_LEFT | DT_WORDBREAK);
+
+	pDC->SelectObject(pOldFont);
+}
+
 
 // 辅助函数：将资源释放为文件
 bool CEsp32FlashDownloadToolDlg::ExtractResourceToFile(int nID, LPCTSTR lpType, LPCTSTR lpFilePath)

@@ -1,6 +1,13 @@
 # AS_ESP32_DownloadTool
 
-AS_ESP32_DownloadTool is a Windows desktop application designed for flashing firmware onto ESP32 series chips. It provides a graphical user interface to easily select the firmware folder, chip type, and COM port, and utilizes esptool to perform firmware flashing.
+ESP32FlashDownloadTool is a Windows desktop application used for burning firmware to ESP32 series chips. This tool targets the firmware burning scripts released with AScript, providing a graphical interface to conveniently allow users to select the firmware folder, chip type, and COM port, and implements the firmware burning function through esptool. Therefore  <span style="color: red;">⚠❗️❗️❗️ Do not use this tool on other ESP32 chips that are not AScript firmware to avoid losses! ! !</span>
+
+## Special Note
+1. The cause is that the official burning script only supports successful burning after installing the esptool library in a standard Python environment, but my local system environment does not use the standard Python environment, so I have to manually modify the official script every time to burn. Then, when I download a new firmware to replace the old one on the disk, I often forget to keep the previously modified script and end up deleting it together, which means I have to modify the script again. So this GUI was written to completely get rid of the Python environment and use it directly esptool.exe Execute commands to achieve the same functionality.
+
+2 esptool.exe from github esptool release page , has been integrated into the exe of this project's Relaese, so delete the one in the same directory esptool.exe Also, do not panic. Restarting the main program will automatically release the built-in esptool.exe Go to the same directory.
+
+3. Because my board is esp32-s3, so only this model was tested. The other three models' boards, please friends who need them to test and help provide feedback. We will do our best to optimize and improve them within our capabilities.
 
 ## Features
 

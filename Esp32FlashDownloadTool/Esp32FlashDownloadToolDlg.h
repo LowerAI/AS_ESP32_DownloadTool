@@ -52,6 +52,7 @@ protected:
 	LRESULT OnAppendLog(WPARAM wParam, LPARAM lParam);
 	LRESULT OnEnableBurnButton(WPARAM wParam, LPARAM lParam);
 	DECLARE_MESSAGE_MAP()
+
 private:
 	CToolTipCtrl m_ToolTip;  // 工具提示控件
 	CButton m_ButtonSelectFirmware;
@@ -66,6 +67,7 @@ private:
 	void AppendFormattedLog(const CString& strText, int nSizePoints, COLORREF crColor);
 	void AppendLog(LogType type, const CString& strText);
 	CString BrowseForDirectory(CWnd* pParent, const CString& strTitle);
+	void DrawAutoWrapText(CDC* pDC, UINT nGroupBoxID, const CString& strText);
 	bool ExtractResourceToFile(int nID, LPCTSTR lpType, LPCTSTR lpFilePath);
 	void FillComPortList(CComboBox* pCombo);
 	void IsEnableKeyControls(BOOL isEnable = TRUE);
