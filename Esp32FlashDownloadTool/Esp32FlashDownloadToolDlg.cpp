@@ -14,7 +14,6 @@
 #define new DEBUG_NEW
 #endif
 
-
 // CEsp32FlashDownloadToolDlg 对话框
 UINT BurnThreadProc(LPVOID pParam);
 BOOL RunEsptoolCommand(CWnd* pDlg, const CString& strCommand, CString& strOutput);
@@ -48,7 +47,6 @@ BEGIN_MESSAGE_MAP(CEsp32FlashDownloadToolDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_BUTTON_RELOADPORT, &CEsp32FlashDownloadToolDlg::OnBnClickedButtonReloadport)
 	ON_BN_CLICKED(IDC_BUTTON_BURNING, &CEsp32FlashDownloadToolDlg::OnBnClickedButtonBurning)
 END_MESSAGE_MAP()
-
 
 #pragma region CEsp32FlashDownloadToolDlg 消息处理程序
 
@@ -135,7 +133,7 @@ void CEsp32FlashDownloadToolDlg::OnSysCommand(UINT nID, LPARAM lParam)
 	//}
 	//else
 	//{
-	//	CDialogEx::OnSysCommand(nID, lParam);
+		CDialogEx::OnSysCommand(nID, lParam);
 	//}
 }
 
@@ -279,7 +277,7 @@ void CEsp32FlashDownloadToolDlg::OnBnClickedButtonReloadport()
 void CEsp32FlashDownloadToolDlg::OnBnClickedButtonSelectFirmware()
 {
 	// 1. 调用自定义的目录选择函数
-	CString strSelectedPath = BrowseForDirectory(this, _T("请选择包含 .bin 文件的目录"));
+	CString strSelectedPath = BrowseForDirectory(this, _T("请选择固件目录"));
 
 	if (strSelectedPath.IsEmpty())
 	{
@@ -457,7 +455,7 @@ CString CEsp32FlashDownloadToolDlg::BrowseForDirectory(CWnd* pParent, const CStr
 
 	// 初始化 BROWSEINFO 结构
 	BROWSEINFO bi = { 0 };
-	bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE; // 只返回文件系统目录，使用新风格界面
+	bi.ulFlags = BIF_RETURNONLYFSDIRS || BIF_VALIDATE; // 只返回文件系统目录，使用新风格界面
 	bi.lpszTitle = strTitle;
 	bi.hwndOwner = pParent ? pParent->GetSafeHwnd() : NULL;
 
@@ -599,8 +597,7 @@ void CEsp32FlashDownloadToolDlg::FillComPortList(CComboBox* pCombo)
 	DWORD dwPortNameLen = 256;
 	DWORD dwType = REG_SZ;
 
-	while (RegEnumValue(hKey, dwIndex, szValueName, &dwValueNameLen,
-		NULL, &dwType, (LPBYTE)szPortName, &dwPortNameLen) == ERROR_SUCCESS)
+	while (RegEnumValue(hKey, dwIndex, szValueName, &dwValueNameLen, NULL, &dwType, (LPBYTE)szPortName, &dwPortNameLen) == ERROR_SUCCESS)
 	{
 		// szPortName 就是串口名，例如 "COM1", "COM3"
 		CString strPort = szPortName;

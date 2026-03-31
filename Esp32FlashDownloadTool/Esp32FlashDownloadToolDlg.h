@@ -3,8 +3,6 @@
 //
 
 #pragma once
-//#include "CPagePython.h"
-//#include "CPageConda.h"
 
 #define WM_APPEND_LOG (WM_USER + 1001)
 #define WM_ENABLE_BURN_BUTTON (WM_USER + 1002)
@@ -67,13 +65,10 @@ private:
 
 	void AppendFormattedLog(const CString& strText, int nSizePoints, COLORREF crColor);
 	void AppendLog(LogType type, const CString& strText);
-	//void AppendLogText(const CString& strText, COLORREF crColor = RGB(0, 0, 0));
 	CString BrowseForDirectory(CWnd* pParent, const CString& strTitle);
-	//UINT BurnThreadProc(LPVOID pParam);
 	bool ExtractResourceToFile(int nID, LPCTSTR lpType, LPCTSTR lpFilePath);
 	void FillComPortList(CComboBox* pCombo);
 	void IsEnableKeyControls(BOOL isEnable = TRUE);
-	//BOOL RunEsptoolCommand(const CString& strCommand, CString& strOutput);
 
 public:
 	afx_msg void OnBnClickedButtonSelectFirmware();
