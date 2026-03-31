@@ -9,6 +9,10 @@ ESP32FlashDownloadTool is a Windows desktop application used for burning firmwar
 
 3. Because my board is esp32-s3, so only this model was tested. The other three models' boards, please friends who need them to test and help provide feedback. We will do our best to optimize and improve them within our capabilities.
 
+<p align="center">
+  <img src="./烧录界面.png" width="600">
+</p>
+
 ## Features
 
 - **Graphical Interface**: Simple and intuitive MFC dialog-based UI

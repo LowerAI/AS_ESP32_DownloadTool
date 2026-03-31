@@ -906,7 +906,7 @@ BOOL RunEsptoolCommand(CWnd* pDlg, const CString& strCommand, CString& strOutput
 					CString* strMsg = new CString(szBuffer);
 					LogType type = LogType::Info;
 					if (strOutput.Find(_T("error")) != -1) type = LogType::Error;
-					else if (strOutput.Find(_T("Warning")) != -1) type = LogType::Warning;
+					//else if (strOutput.Find(_T("Warning")) != -1) type = LogType::Warning;
 					pDlg->PostMessage(WM_APPEND_LOG, type, (LPARAM)strMsg);
 				}
 			}
@@ -933,7 +933,7 @@ BOOL RunEsptoolCommand(CWnd* pDlg, const CString& strCommand, CString& strOutput
 		CString* strMsg = new CString(szBuffer);
 		LogType type = LogType::Info;
 		if (strOutput.Find(_T("error")) != -1) type = LogType::Error;
-		else if (strOutput.Find(_T("Warning")) != -1) type = LogType::Warning;
+		//else if (strOutput.Find(_T("Warning")) != -1) type = LogType::Warning;
 		pDlg->PostMessage(WM_APPEND_LOG, type, (LPARAM)strMsg);
 	}
 
