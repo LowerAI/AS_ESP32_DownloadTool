@@ -48,6 +48,9 @@ protected:
 	afx_msg void OnSysCommand(UINT nID, LPARAM lParam);
 	afx_msg void OnPaint();
 	afx_msg HCURSOR OnQueryDragIcon();
+	afx_msg void OnBnClickedButtonSelectFirmware();
+	afx_msg void OnBnClickedButtonBurning();
+	afx_msg void OnBnClickedButtonReloadport();
 	virtual BOOL PreTranslateMessage(MSG* pMsg);
 	LRESULT OnAppendLog(WPARAM wParam, LPARAM lParam);
 	LRESULT OnEnableBurnButton(WPARAM wParam, LPARAM lParam);
@@ -59,10 +62,10 @@ private:
 	CComboBox m_ComboChipClass;
 	CComboBox m_ComboCommPort;
 	CButton m_ButtonReloadPort;
-	CRichEditCtrl m_RichEditMemo;
 	CRichEditCtrl m_RichEditLog;
 
 	CString m_strFirmwareFolder;
+	const CString m_strMemo = _T("1.本工具内置有esptool.exe，无需再安装标准Python环境和esptool库\n2.官方固件解压后请勿修改bootloader.bin、partitions.bin、firmware.bin的名称或移动他们的位置，以免选择固件目录时验证失败\n3.本工具无法自动驱使esp32芯片进入boot模式，请按官方要求手动进入boot模式\n4.esp32-s3的蓝牙与USB两种模式烧录命令相同，因此未做区分");
 
 	void AppendFormattedLog(const CString& strText, int nSizePoints, COLORREF crColor);
 	void AppendLog(LogType type, const CString& strText);
@@ -70,11 +73,7 @@ private:
 	void DrawAutoWrapText(CDC* pDC, UINT nGroupBoxID, const CString& strText);
 	bool ExtractResourceToFile(int nID, LPCTSTR lpType, LPCTSTR lpFilePath);
 	void FillComPortList(CComboBox* pCombo);
+	void InitGUIData();
 	void IsEnableKeyControls(BOOL isEnable = TRUE);
-
-public:
-	afx_msg void OnBnClickedButtonSelectFirmware();
-	afx_msg void OnBnClickedButtonBurning();
-	afx_msg void OnBnClickedButtonReloadport();
 	
 };

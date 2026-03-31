@@ -10,6 +10,8 @@
 #include <shlobj.h>
 #include <vector>
 
+#pragma comment(lib, "version.lib")
+
 #ifdef _DEBUG
 #define new DEBUG_NEW
 #endif
@@ -59,18 +61,10 @@ BOOL CEsp32FlashDownloadToolDlg::OnInitDialog()
 	SetIcon(m_hIcon, FALSE);		// 设置小图标
 
 	// TODO: 在此添加额外的初始化代码
-	m_ComboChipClass.AddString(_T("esp32-c3"));
-	m_ComboChipClass.AddString(_T("esp32-pico32"));
-	m_ComboChipClass.AddString(_T("esp32-s2"));
-	m_ComboChipClass.AddString(_T("esp32-s3"));
-	m_ComboChipClass.SelectString(-1, _T("esp32-s3"));
+	InitGUIData();
 
-	//m_ComboCommPort.AddString(_T("ble"));
-	//m_ComboCommPort.AddString(_T("usb"));
-	//m_ComboCommPort.SelectString(-1, _T("ble"));
 	FillComPortList(&m_ComboCommPort);
 
-	// 移除 ES_AUTOHSCROLL 样式 (这是导致不换行的罪魁祸首)
 	m_RichEditLog.SetWordWrapMode(WBF_WORDWRAP | WBF_WORDBREAK);
 
 #pragma region    释放 esptool.exe start
@@ -85,8 +79,8 @@ BOOL CEsp32FlashDownloadToolDlg::OnInitDialog()
 
 	// 3. 调用释放函数
 	// 参数说明：资源ID, 资源类型, 目标路径
-	// 注意：IDR_EXE1 是你第一步中看到的资源ID，EXE是你的自定义类型
-	if (ExtractResourceToFile(IDR_EXE1, _T("EXE"), strExePath))
+	// 注意：IDR_ESPTOOL 是你第一步中看到的资源ID，EXE是你的自定义类型
+	if (ExtractResourceToFile(IDR_ESPTOOL, _T("EXE"), strExePath))
 	{
 		// 释放成功，可以在这里设置权限或直接调用
 	}
@@ -157,14 +151,12 @@ void CEsp32FlashDownloadToolDlg::OnPaint()
 
 		// 绘制图标
 		dc.DrawIcon(x, y, m_hIcon);
-
-		
 	}
 	else
 	{
 		CPaintDC dc(this); // 用于绘制的设备上下文
 		// 使用示例：支持长文本自动换行
-		DrawAutoWrapText(&dc, IDC_STATIC_MEMO, _T("1.下载的固件解压后请勿修改bootloader.bin、partitions.bin、firmware.bin的名称或移动他们的位置，以免选择固件目录时验证失败;\n\n2.本程序无法自动驱使esp32芯片进入boot模式，因此请按官方要求手动进入boot模式;\n\n3.esp32-s3的蓝牙与USB两种模式烧录命令相同，因此未做区分;"));
+		DrawAutoWrapText(&dc, IDC_STATIC_MEMO, m_strMemo);
 		CDialogEx::OnPaint();
 	}
 }
@@ -391,10 +383,15 @@ void CEsp32FlashDownloadToolDlg::OnBnClickedButtonSelectFirmware()
 		UpdateData(FALSE);
 	}
 }
-#pragma endregion 事件响应 end
+#pragma endregion
 
 #pragma region    私有方法 start
-// 追加输出格式化后的日志
+/**
+ * @brief 追加输出格式化后的日志
+ * @param strText 日志文本
+ * @param nSizePoints 字体大小
+ * @param crColor 字体颜色
+ */
 void CEsp32FlashDownloadToolDlg::AppendFormattedLog(const CString& strText, int nSizePoints, COLORREF crColor)
 {
 	// 1. 锁定窗口重绘，防止闪烁
@@ -428,7 +425,11 @@ void CEsp32FlashDownloadToolDlg::AppendFormattedLog(const CString& strText, int 
 	m_RichEditLog.Invalidate();
 }
 
-// 追加日志
+/**
+ * @brief 追加日志
+ * @param type 日志类型
+ * @param strText 日志文本
+ */
 void CEsp32FlashDownloadToolDlg::AppendLog(LogType type, const CString& strText)
 {
 	switch (type)
@@ -452,8 +453,12 @@ void CEsp32FlashDownloadToolDlg::AppendLog(LogType type, const CString& strText)
 	}
 }
 
-// 辅助函数：打开选择文件夹对话框
-// 返回选中的路径，如果用户取消则返回空字符串
+/**
+ * @brief 打开选择文件夹对话框
+ * @param pParent 父窗口指针
+ * @param strTitle 浏览对话框标题
+ * @return 返回选中的路径，如果用户取消则返回空字符串
+*/
 CString CEsp32FlashDownloadToolDlg::BrowseForDirectory(CWnd* pParent, const CString& strTitle)
 {
 	CString strPath = _T("");
@@ -490,7 +495,11 @@ CString CEsp32FlashDownloadToolDlg::BrowseForDirectory(CWnd* pParent, const CStr
 	return strPath;
 }
 
-// 烧录线程
+/**
+ * @brief 烧录线程
+ * @pParam pParam 线程参数
+ * @return 线程返回值
+*/
 UINT BurnThreadProc(LPVOID pParam)
 {
 	// 1. 解析传入的参数
@@ -542,6 +551,12 @@ UINT BurnThreadProc(LPVOID pParam)
 	return 0;
 }
 
+/**
+ * @brief 将指定文本绘制到指定控件上
+ * @param pDC 绘图对象
+ * @param nGroupBoxID 控件ID
+ * @param strText 要绘制的文本
+ */
 void CEsp32FlashDownloadToolDlg::DrawAutoWrapText(CDC* pDC, UINT nGroupBoxID,
 	const CString& strText)
 {
@@ -556,7 +571,7 @@ void CEsp32FlashDownloadToolDlg::DrawAutoWrapText(CDC* pDC, UINT nGroupBoxID,
 	pDC->SetBkMode(TRANSPARENT);
 
 	CFont font;
-	font.CreatePointFont(90, _T("Microsoft YaHei"));
+	font.CreatePointFont(94, _T("Microsoft YaHei UI"));
 	CFont* pOldFont = pDC->SelectObject(&font);
 
 	CRect rectText = rectGroup;
@@ -568,8 +583,13 @@ void CEsp32FlashDownloadToolDlg::DrawAutoWrapText(CDC* pDC, UINT nGroupBoxID,
 	pDC->SelectObject(pOldFont);
 }
 
-
-// 辅助函数：将资源释放为文件
+/**
+ * @brief 将资源释放为文件
+ * @param nID 资源ID
+ * @param lpType 资源类型
+ * @param lpFilePath 文件路径
+ * @return 是否成功
+*/
 bool CEsp32FlashDownloadToolDlg::ExtractResourceToFile(int nID, LPCTSTR lpType, LPCTSTR lpFilePath)
 {
 	HRSRC hResource = FindResource(NULL, MAKEINTRESOURCE(nID), lpType);
@@ -599,8 +619,10 @@ bool CEsp32FlashDownloadToolDlg::ExtractResourceToFile(int nID, LPCTSTR lpType, 
 	return bSuccess;
 }
 
-// 函数：获取串口列表并填充到 ComboBox
-// 参数：pCombo - 指向 CComboBox 控件的指针
+/**
+ * @brief 获取串口列表并填充到 ComboBox
+ * @param pCombo ComboBox 控件指针
+ */
 void CEsp32FlashDownloadToolDlg::FillComPortList(CComboBox* pCombo)
 {
 	if (pCombo == NULL) return;
@@ -664,8 +686,107 @@ void CEsp32FlashDownloadToolDlg::FillComPortList(CComboBox* pCombo)
 	//}
 }
 
-// 辅助函数：启用/禁用关键控件
-// 参数：isEnable为TRUE表示启用/为FALSE表示禁用
+/**
+ * @brief 获取指定文件（exe或dll）的 ProductVersion 字符串
+ * @param strFilePath 文件的完整路径
+ * @return CString 版本号字符串，如果失败返回空字符串
+ */
+CString GetProductVersion(const CString& strFilePath)
+{
+	CString strVersion = _T("");
+
+	// 1. 获取版本信息的大小
+	DWORD dwHandle = 0; // 此参数被忽略，但必须存在
+	DWORD dwSize = GetFileVersionInfoSize(strFilePath, &dwHandle);
+
+	if (dwSize == 0)
+	{
+		// 文件没有版本信息，或者文件不存在
+		return strVersion;
+	}
+
+	// 2. 分配内存并读取版本信息
+	// 使用 new BYTE[] 分配堆内存，因为数据量可能较大
+	BYTE* pVersionInfo = new BYTE[dwSize];
+
+	if (!GetFileVersionInfo(strFilePath, dwHandle, dwSize, pVersionInfo))
+	{
+		delete[] pVersionInfo;
+		return strVersion;
+	}
+
+	// 3. 获取语言编码 (Translation)
+	// 这是读取 StringFileInfo 中数据的前提
+	LPVOID lpTranslate = NULL;
+	UINT uTranslateLen = 0;
+
+	if (!VerQueryValue(pVersionInfo, _T("\\VarFileInfo\\Translation"), &lpTranslate, &uTranslateLen))
+	{
+		delete[] pVersionInfo;
+		return strVersion;
+	}
+
+	// 提取语言和字符集ID
+	// 结构体通常是 WORD wLanguage, WORD wCodePage
+	WORD* wTranslate = (WORD*)lpTranslate;
+	WORD wLanguage = wTranslate[0]; // 低字节是语言，高字节是代码页（取决于系统定义，通常直接取WORD）
+	WORD wCodePage = wTranslate[1];
+
+	// 4. 构建查询路径
+	// 格式: \StringFileInfo\LangIDCodePageID\ProductVersion
+	CString strQuery;
+	strQuery.Format(_T("\\StringFileInfo\\%04x%04x\\ProductVersion"), wLanguage, wCodePage);
+
+	// 5. 查询 ProductVersion
+	LPVOID lpProductVersion = NULL;
+	UINT uProductVersionLen = 0;
+
+	if (VerQueryValue(pVersionInfo, strQuery.GetBuffer(), &lpProductVersion, &uProductVersionLen))
+	{
+		if (lpProductVersion != NULL)
+		{
+			strVersion = (LPCTSTR)lpProductVersion;
+		}
+	}
+
+	// 6. 清理内存
+	delete[] pVersionInfo;
+
+	return strVersion;
+}
+
+/**
+ * @brief 初始化界面数据
+ */
+void CEsp32FlashDownloadToolDlg::InitGUIData()
+{
+	// 获取当前可执行文件的路径
+	TCHAR szPath[MAX_PATH] = { 0 };
+	GetModuleFileName(NULL, szPath, MAX_PATH);
+
+	// 调用函数获取版本
+	CString strVer = GetProductVersion(szPath);
+	CString strTitle;
+	GetWindowText(strTitle);
+
+	if (!strVer.IsEmpty())
+	{
+		// 拼接格式： "标题 - v1.0.0"
+		strTitle.Format(_T("%s - v%s"), strTitle, strVer);
+		SetWindowText(strTitle);
+	}
+
+	m_ComboChipClass.AddString(_T("esp32-c3"));
+	m_ComboChipClass.AddString(_T("esp32-pico32"));
+	m_ComboChipClass.AddString(_T("esp32-s2"));
+	m_ComboChipClass.AddString(_T("esp32-s3"));
+	m_ComboChipClass.SelectString(-1, _T("esp32-s3"));
+}
+
+/**
+ * @brief 启用/禁用关键控件
+ * @param isEnable 为TRUE表示启用/为FALSE表示禁用
+ */
 void CEsp32FlashDownloadToolDlg::IsEnableKeyControls(BOOL isEnable)
 {
 	GetDlgItem(IDC_EDIT_FIRMWAREFOLDER)->EnableWindow(isEnable);
@@ -675,9 +796,13 @@ void CEsp32FlashDownloadToolDlg::IsEnableKeyControls(BOOL isEnable)
 	GetDlgItem(IDC_BUTTON_BURNING)->EnableWindow(isEnable);
 }
 
-// 执行 esptool 命令并获取输出
-// strCommand: 完整的命令行参数，例如 "write_flash 0x1000 firmware.bin"
-// strOutput: 用于接收输出的 CString 引用
+/**
+ * @brief 执行 esptool 命令并获取输出
+ * @param pDlg 主窗口指针，用于发送消息
+ * @param strCommand 完整的命令行参数，例如 "write_flash 0x1000 firmware.bin"
+ * @param strOutput 用于接收输出的 CString 引用
+ * @return 是否成功
+*/
 BOOL RunEsptoolCommand(CWnd* pDlg, const CString& strCommand, CString& strOutput)
 {
 	// 1. 准备启动信息
@@ -834,4 +959,4 @@ BOOL RunEsptoolCommand(CWnd* pDlg, const CString& strCommand, CString& strOutput
 	// 如果 dwExitCode 为 0，说明 esptool 执行成功，函数返回 TRUE；否则返回 FALSE
 	return (dwExitCode == 0);
 }
-#pragma endregion 私有方法 end
+#pragma endregion

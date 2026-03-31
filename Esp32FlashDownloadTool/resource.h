@@ -4,17 +4,16 @@
 //
 #define IDD_ESP32FLASHDOWNLOADTOOL_DIALOG 102
 #define IDR_MAINFRAME                   128
-#define IDR_EXE1                        133
+#define IDR_ESPTOOL                     133
 #define IDC_EDIT_FIRMWAREFOLDER         1000
 #define IDC_BUTTON_SELECTFIRMWARE       1001
 #define IDC_COMBO_CHIPCLASS             1002
-#define IDC_BUTTON_RELOADPORT           1004
-#define IDC_COMBO_COMMPORT              1007
+#define IDC_BUTTON_BURNING              1003
+#define IDC_COMBO_COMMPORT              1004
+#define IDC_BUTTON_RELOADPORT           1005
+#define IDC_STATIC_MEMO                 1006
+#define IDC_STATIC_ECHO                 1007
 #define IDC_RICHEDIT_ECHO               1008
-#define IDC_BUTTON_BURNING              1011
-#define IDC_STATIC_ECHO                 1016
-#define IDC_STATIC_MEMO                 1017
-#define IDC_BUTTON_CANCEL               1018
 
 // Next default values for new objects
 // 

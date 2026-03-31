@@ -206,6 +206,7 @@
   <ItemGroup>
     <None Include="esptool.exe" />
     <None Include="res\Esp32FlashDownloadTool.rc2" />
+    <None Include="res\esptool.exe" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="res\Esp32FlashDownloadTool.ico" />

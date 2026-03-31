@@ -55,6 +55,7 @@
       <Filter>资源文件</Filter>
     </None>
     <None Include="esptool.exe" />
+    <None Include="res\esptool.exe" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="res\Esp32FlashDownloadTool.ico">
