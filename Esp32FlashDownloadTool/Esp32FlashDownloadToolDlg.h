@@ -73,6 +73,7 @@ private:
 	void DrawAutoWrapText(CDC* pDC, UINT nGroupBoxID, const CString& strText);
 	bool ExtractResourceToFile(int nID, LPCTSTR lpType, LPCTSTR lpFilePath);
 	void FillComPortList(CComboBox* pCombo);
+	CString GetSelectedPort(CComboBox* pComboBox);
 	void InitGUIData();
 	void IsEnableKeyControls(BOOL isEnable = TRUE);
 	

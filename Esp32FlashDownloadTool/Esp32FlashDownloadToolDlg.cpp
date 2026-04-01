@@ -8,9 +8,18 @@
 #include "Esp32FlashDownloadToolDlg.h"
 #include "afxdialogex.h"
 #include <shlobj.h>
+#include <setupapi.h>
+#include <devguid.h>
 #include <vector>
 
+
+#pragma comment(lib, "setupapi.lib")
 #pragma comment(lib, "version.lib")
+
+// 定义串口设备类的 GUID (这是标准定义，不需要自己写)
+// 注意：如果你的编译器报错说 GUID_DEVCLASS_PORTS 未定义，请保留下面的定义
+// 如果已定义，注释掉下面这行即可
+//DEFINE_GUID(GUID_DEVCLASS_PORTS, 0x4D36E978, 0xE325, 0x11CE, 0xBF, 0xC1, 0x08, 0x00, 0x2B, 0xE1, 0x03, 0x18);
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -225,7 +234,7 @@ void CEsp32FlashDownloadToolDlg::OnBnClickedButtonBurning()
 	CString strOffset = _T("0x0");
 	CString strCmd1, strCmd2, strResult, strChipClass, strCommPort, strBootloader, strPartitions, strFirmware;
 	m_ComboChipClass.GetWindowText(strChipClass);
-	m_ComboCommPort.GetWindowText(strCommPort);
+	strCommPort = GetSelectedPort(&m_ComboCommPort);
 
 	if (strChipClass.CompareNoCase(_T("esp32-c3")) == 0)
 	{
@@ -626,64 +635,63 @@ bool CEsp32FlashDownloadToolDlg::ExtractResourceToFile(int nID, LPCTSTR lpType, 
 void CEsp32FlashDownloadToolDlg::FillComPortList(CComboBox* pCombo)
 {
 	if (pCombo == NULL) return;
-
-	// 1. 清空现有的列表
 	pCombo->ResetContent();
 
-	// 2. 打开注册表键值
-	// 路径：HARDWARE\DEVICEMAP\SERIALCOMM
-	HKEY hKey;
-	LONG lResult = RegOpenKeyEx(HKEY_LOCAL_MACHINE, _T("HARDWARE\\DEVICEMAP\\SERIALCOMM"), 0, KEY_READ, &hKey);
+	// 1. 获取所有端口设备的信息集
+	// 使用 GUID_DEVCLASS_PORTS 专门筛选端口设备
+	HDEVINFO hDevInfo = SetupDiGetClassDevs(&GUID_DEVCLASS_PORTS, NULL, NULL, DIGCF_PRESENT);
 
-	// 如果打开失败（例如没有串口），直接返回
-	if (lResult != ERROR_SUCCESS)
+	if (hDevInfo == INVALID_HANDLE_VALUE)
 	{
-		//pCombo->AddString(_T("未找到可用串口"));
-		//pCombo->SetCurSel(0);
-		return;
+		return; // 获取失败
 	}
 
-	// 3. 遍历注册表中的值
-	DWORD dwIndex = 0;
-	TCHAR szValueName[256];
-	TCHAR szPortName[256];
-	DWORD dwValueNameLen = 256;
-	DWORD dwPortNameLen = 256;
-	DWORD dwType = REG_SZ;
+	SP_DEVINFO_DATA devInfoData;
+	devInfoData.cbSize = sizeof(SP_DEVINFO_DATA);
 
-	while (RegEnumValue(hKey, dwIndex, szValueName, &dwValueNameLen, NULL, &dwType, (LPBYTE)szPortName, &dwPortNameLen) == ERROR_SUCCESS)
+	// 2. 遍历所有设备
+	for (DWORD i = 0; SetupDiEnumDeviceInfo(hDevInfo, i, &devInfoData); i++)
 	{
-		// szPortName 就是串口名，例如 "COM1", "COM3"
-		CString strPort = szPortName;
+		// 3. 获取设备的“友好名称” (Friendly Name)
+		// 这通常就是我们在设备管理器里看到的全名，例如 "USB-SERIAL CH340 (COM3)"
+		TCHAR szFriendlyName[512] = { 0 };
 
-		// 4. 【关键逻辑】排除 COM1
-		// 将字符串转为大写进行比较，防止 "com1" 漏网
-		if (strPort.CompareNoCase(_T("COM1")) != 0)
+		BOOL bResult = SetupDiGetDeviceRegistryProperty(
+			hDevInfo,
+			&devInfoData,
+			SPDRP_FRIENDLYNAME,  // 关键属性：友好名称
+			NULL,
+			(PBYTE)szFriendlyName,
+			sizeof(szFriendlyName),
+			NULL
+		);
+
+		if (bResult && szFriendlyName[0] != 0)
 		{
-			// 如果不是 COM1，则加入下拉列表
-			// 这里直接存字符串，如果需要存端口号，可以用 SetItemData
-			pCombo->AddString(strPort);
+			// 成功获取友好名称，直接添加到列表
+			// 此时 szFriendlyName 已经是 "描述 (COMx)" 的格式了
+			pCombo->AddString(szFriendlyName);
 		}
-
-		// 重置长度变量，为下一次循环做准备
-		dwValueNameLen = 256;
-		dwPortNameLen = 256;
-		dwIndex++;
+		else
+		{
+			// 如果获取友好名称失败（极少见），尝试获取设备描述并拼接
+			TCHAR szDesc[256] = { 0 };
+			if (SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfoData, SPDRP_DEVICEDESC, NULL, (PBYTE)szDesc, sizeof(szDesc), NULL))
+			{
+				// 这里只是兜底，通常上面的 FriendlyName 已经够用了
+				pCombo->AddString(szDesc);
+			}
+		}
 	}
 
-	// 5. 关闭注册表句柄
-	RegCloseKey(hKey);
+	// 4. 清理资源
+	SetupDiDestroyDeviceInfoList(hDevInfo);
 
-	// 6. 设置默认选中项
+	// 默认选中第一个
 	if (pCombo->GetCount() > 0)
 	{
-		pCombo->SetCurSel(0); // 默认选中第一个
+		pCombo->SetCurSel(0);
 	}
-	//else
-	//{
-	//	pCombo->AddString(_T("无可用串口"));
-	//	pCombo->SetCurSel(0);
-	//}
 }
 
 /**
@@ -753,6 +761,32 @@ CString GetProductVersion(const CString& strFilePath)
 	delete[] pVersionInfo;
 
 	return strVersion;
+}
+
+/**
+ * @brief 从 ComboBox 选中的字符串中提取纯端口号 (如 COM3)
+ * @param pComboBox 指向 CComboBox 控件的指针
+ * @return CString 端口号，如果没有选中则返回空
+ */
+CString CEsp32FlashDownloadToolDlg::GetSelectedPort(CComboBox* pComboBox)
+{
+	if (pComboBox == NULL || pComboBox->GetCurSel() == CB_ERR) return _T("");
+
+	CString strFullText;
+	pComboBox->GetLBText(pComboBox->GetCurSel(), strFullText);
+
+	// 目标：从 "USB Serial Port (COM3)" 中提取 "COM3"
+	// 方法：查找最后一个 '(' 和 ')' 之间的内容
+	int nStart = strFullText.ReverseFind(_T('('));
+	int nEnd = strFullText.ReverseFind(_T(')'));
+
+	if (nStart != -1 && nEnd != -1 && nEnd > nStart)
+	{
+		return strFullText.Mid(nStart + 1, nEnd - nStart - 1);
+	}
+
+	// 如果格式不对（比如只是 "COM3"），直接返回原文本
+	return strFullText;
 }
 
 /**
